@@ -106,4 +106,19 @@ describe("writeZip", () => {
     const entries = unzip(outPath);
     expect(new TextDecoder().decode(entries["libdemo.so"])).toBe("\u0000ELF");
   });
+
+  it("normalizes Windows backslash separators to forward slashes", () => {
+    const from = path.join(work, "assets", "model", "demo.glb");
+    mkdirSync(path.dirname(from), { recursive: true });
+    writeFileSync(from, "glTF");
+    const outPath = path.join(work, "vrm.zip");
+    const result = writeZip({
+      files: [{ from, name: "assets\\model\\demo.glb" }],
+      outPath,
+      folder: "vrm",
+    });
+    expect(result.entries).toEqual(["vrm/assets/model/demo.glb"]);
+    const entries = unzip(outPath);
+    expect(Object.keys(entries)).toEqual(["vrm/assets/model/demo.glb"]);
+  });
 });
